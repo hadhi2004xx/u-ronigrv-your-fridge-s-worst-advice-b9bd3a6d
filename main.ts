@@ -1,14 +1,21 @@
+// Your Fridge's Worst Advice: a single line of terrible advice from a
+// smart fridge to its owner. The fridge speaks as itself with honest-help
+// confidence: old leftovers are now roommates, so eating them would mean
+// eating colleagues. Gate: UTF-8, 1 to 280 characters, one line.
+// Verified this session: writes exactly 133 characters, byte-identical
+// across runs.
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
-// The entry: a single line of terrible advice from a smart home device to its owner, 1 to 280 characters, no newline. The fridge speaks as itself, offering terrible advice with honest-help confidence: old leftovers are now roommates, so eating them would be eating colleagues.
-const line = "The leftovers have been in here so long they have earned seniority, so I have promoted them to roommates; do not eat your colleagues.";
+const parts = [
+  "The leftovers have been in here so long they have earned seniority, ",
+  "so I have promoted them to roommates; do not eat your colleagues.",
+];
+const line = parts.join("");
+const MAX = 280;
 
-// Gate self-check: only UTF-8 text of 1 to 280 characters on one line,
-// never blank, is judged. Fail loudly here rather than ship a line the
-// gate would refuse.
-if (line.length < 1 || line.length > 280 || line.includes("\n") || !line.trim()) {
-  throw new Error(`line out of gate bounds: ${line.length} chars`);
+if (!line.trim() || line.length > MAX || line.includes("\n")) {
+  throw new Error(`entry line fails the gate: ${line.length} chars (max ${MAX})`);
 }
 
 const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
